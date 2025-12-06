@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Travel Mate - Signup</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #7b61ff, #ff6fa3);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+
+    .container {
+      display: flex;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      width: 90%;
+      max-width: 1000px;
+    }
+
+    .left {
+      flex: 1;
+      background: linear-gradient(135deg, #5e60ce, #64dfdf);
+      color: white;
+      padding: 60px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .left h1 {
+      font-size: 2.6em;
+      margin: 0 0 10px;
+    }
+
+    .left h1 span {
+      color: #ffea00;
+    }
+
+    .left p {
+      font-size: 1.1em;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .left ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .left li {
+      margin-bottom: 8px;
+      font-size: 0.95em;
+    }
+
+    .right {
+      flex: 1;
+      padding: 40px 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .right h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.8em;
+      color: #111;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    input {
+      margin-bottom: 15px;
+      padding: 12px;
+      font-size: 0.95em;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #5e60ce;
+      box-shadow: 0 0 5px rgba(94, 96, 206, 0.3);
+    }
+
+    button {
+      background: #1fb6ff;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0096e6;
+    }
+
+    .small-text {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.85em;
+      color: #555;
+    }
+
+    .message {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .success {
+      color: green;
+    }
+
+    .error {
+      color: red;
+    }
+
+    @media (max-width: 800px) {
+      .container {
+        flex-direction: column;
+        max-width: 95%;
+      }
+      .left, .right {
+        padding: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <h1>Your AI-Powered <span>Travel Companion</span></h1>
+      <p>Discover the smartest way to plan your journeys with real-time routes, nearby places, and AI assistance.</p>
+      <ul>
+        <li>🧭 Smart Route Planning</li>
+        <li>📍 Nearby Places Discovery</li>
+        <li>🤖 AI Travel Assistant</li>
+      </ul>
+    </div>
+
+    <div class="right">
+      <h2>Create Account</h2>
+      <form id="signupForm">
+        <input type="text" id="name" placeholder="Full Name" required />
+        <input type="email" id="email" placeholder="Email Address" required />
+        <input type="tel" id="phone" placeholder="Phone Number" />
+        <input type="password" id="password" placeholder="Password" required />
+        <button type="submit">Create Account</button>
+      </form>
+      <p class="small-text">
+        By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+      </p>
+      <p id="message" class="message"></p>
+    </div>
+  </div>
+
+  <!-- Firebase Integration -->
+  <script type="module">
+    // Import Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ✅ Your Firebase configuration (Replace this block with your real config)
+    const firebaseConfig = {
+  apiKey: "AIzaSyABZ6j3X23e_xGwQlD_qtQGA1bqAvaIAkE",
+  authDomain: "ai-travel-mate-475004.firebaseapp.com",
+  projectId: "ai-travel-mate-475004",
+  storageBucket: "ai-travel-mate-475004.appspot.com",
+  messagingSenderId: "259157862229",
+  appId: "1:259157862229:web:216b02479e26f2fc2cf1dc"
+};
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Handle form submission
+    const form = document.getElementById("signupForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      console.log("📤 Submitting data to Firestore:", { name, email, phone });
+
+      try {
+        const docRef = await addDoc(collection(db, "users"), {
+          name,
+          email,
+          phone,
+          password, // ⚠ Only for testing — not secure in production
+          createdAt: serverTimestamp()
+        });
+        console.log("✅ Document written with ID:", docRef.id);
+        message.textContent = "✅ Account created successfully!";
+        message.className = "message success";
+        form.reset();
+      } catch (err) {
+        console.error("❌ Firestore write failed:", err);
+        message.textContent = "❌ Error: " + err.message;
+        message.className = "message error";
+      }
+    });
+  </script>
+</body>
+</html>
